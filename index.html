@@ -1207,7 +1207,7 @@ function update(dt){
   for(const p of peds)updatePed(p,dt);
   for(let i=peds.length-1;i>=0;i--)if(peds[i].remove)peds.splice(i,1);
   updateHeli(dt);
-  if(gameState==='play'){updateWanted(dt);if(frameNo%4===0)checkRedLight();
+  if(gameState==='play'){updateWanted(dt);
     if(wanted.stars>0&&!player.car){let anyClose=false;for(const p of peds)if(p.kind==='cop'&&!p.dead&&hyp(p.x-player.x,p.y-player.y)<34){anyClose=true;break;}if(!anyClose)player.bustT=Math.max(0,player.bustT-dt*0.6);}
     if(wanted.stars===0)player.bustT=0;
     if(player.bustT>1.4&&deathT<=0){die('BUSTED');}
