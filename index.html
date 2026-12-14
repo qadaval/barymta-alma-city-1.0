@@ -971,7 +971,12 @@ function aiTraffic(c,dt){
   const pr=projectEdge(e,c.x,c.y);
   if(pr.d>e.hw+140){if(!reattach(c)){c.inp.thr=0;c.inp.hold=1;return;}e=ai.e;}
   else ai.s=ai.dir>0?pr.s:e.len-pr.s;
-  if(ai.s>e.len-10&&ai.ne){ai.e=ai.ne;ai.dir=ai.nd;ai.lane=ai.nlane;ai.off=ai.noff;e=ai.e;ai.s=0;chooseNext(ai,c);}
+  // move on to the next street once the car is past the end, or has already turned into the next street (corner-cutting on wide roads)
+  let adv=ai.s>e.len-10;
+  if(!adv&&ai.ne){const node=ai.dir>0?e.b:e.a;if(e.len-ai.s<node.maxHW+70){const pn=projectEdge(ai.ne,c.x,c.y);const sn=ai.nd>0?pn.s:ai.ne.len-pn.s;if(sn>6&&pn.d<ai.ne.hw+25)adv=true;}}
+  if(adv&&ai.ne){const ne=ai.ne,nd=ai.nd;ai.e=ne;ai.dir=nd;ai.lane=ai.nlane;ai.off=ai.noff;e=ne;const pn=projectEdge(e,c.x,c.y);ai.s=nd>0?pn.s:e.len-pn.s;chooseNext(ai,c);}
+  // safety net: a car that keeps turning in a tight circle re-reads where it is
+  if(Math.abs(c.av)>0.8&&Math.abs(c.vF)>15){c.circleT=(c.circleT||0)+dt;if(c.circleT>2.2){c.circleT=0;if(reattach(c))e=ai.e;}}else c.circleT=Math.max(0,(c.circleT||0)-dt*2);
   c.level=e.level;
   const fwd=c.vF;
   if(ai.panicT>0){ai.panicT-=dt;if(ai.panicT<=0)ai.spdMul=rand(.9,1.05);}
