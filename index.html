@@ -779,7 +779,7 @@ function spawnPed(fx,fy,minD,maxD,initial){
   }
   return null;
 }
-function spawnCopPed(x,y,car){const p=makePed('cop',x,y);p.state='chase';p.homeCar=car;p.speed=170;p.hp=90;return p;}
+function spawnCopPed(x,y,car){const p=makePed('cop',x,y);p.state='chase';p.homeCar=car;p.speed=135;p.hp=90;return p;}
 function manageSpawns(dt){
   spawnT-=dt;if(spawnT>0)return;spawnT=0.25;
   const fx=gameState==='play'?PX():cam.x,fy=gameState==='play'?PY():cam.y;const small=IS_SMALL();
@@ -846,7 +846,7 @@ function playerFoot(dt){
   let mx=0,my=0,sprint=false,fire=false;
   if(isTouch){const j=joyVec();mx=j.x;my=j.y;sprint=j.m>0.9;fire=!!tc.btn.act;}
   else{mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);my=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);const l=hyp(mx,my);if(l>0){mx/=l;my/=l;}sprint=keys.ShiftLeft||keys.ShiftRight;fire=mouse.down||keys.Space;}
-  const m=hyp(mx,my);const speed=(sprint?240:150)*Math.min(1,m*1.2);
+  const m=hyp(mx,my);const speed=(sprint?150:90)*Math.min(1,m*1.2);
   const tvx=m>0.05?mx/m*speed:0,tvy=m>0.05?my/m*speed:0;
   player.vx=lerp(player.vx,tvx,clamp(12*dt,0,1));player.vy=lerp(player.vy,tvy,clamp(12*dt,0,1));
   player.x+=player.vx*dt;player.y+=player.vy*dt;
