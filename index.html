@@ -288,8 +288,8 @@ function makeLandmarks(){
       {n:'Площадь у Дворца Республики',t:'palsq',poly:[[SQ[0],SQ[1]],[SQ[2],SQ[1]],[SQ[2],SQ[3]],[SQ[0],SQ[3]]]},
       {n:PR,t:'lm',poly:[[9300,4566],[10062,4566],[10062,5022],[9300,5022]]},
       {n:'Двор у Сатпаева',t:'yard',poly:[[9384,5022],[9976,5022],[9976,5084],[9384,5084]]},
-      {n:'Памятник Г. Муратбаеву',t:'plaza',poly:circ(MU[0],MU[1],44,22)},
-      {n:SC,t:'scplaza',poly:[...sector(DC,0,160,1.85,4.43,24).slice(0,25),DC]},
+      {n:'Памятник Г. Муратбаеву',t:'plaza',top:true,poly:circ(MU[0],MU[1],44,22)},
+      {n:SC,t:'scplaza',top:true,poly:[...sector(DC,0,160,1.85,4.43,24).slice(0,25),DC]},
       {n:SC,t:'sand',poly:[[9336,5580],[9406,5580],[9406,5636],[9336,5636]]},
       {n:SC,t:'park',noTrees:true,poly:[[9272,5198],[10050,5198],[10050,5880],[9272,5880]]},
       {n:SC,t:'lm',poly:[[9270,5196],[10052,5196],[10052,5882],[9270,5882]]},
@@ -541,6 +541,8 @@ function renderTile(tx,ty){
   const sl=segHash.q(ox-180,oy-180,x1+180,y1+180,QB4).slice();
   const es=[...new Set(sl.map(q=>q.e))].sort((a,b)=>a.level-b.level);
   drawRoads(g,es.map(e=>({e,s0:0,s1:e.len,pts:e.pts})),false);
+  // plazas that paths run into are painted over the path ends
+  for(const a of areas){if(!a.top||a.r[2]<ox||a.r[0]>x1||a.r[3]<oy||a.r[1]>y1)continue;drawArea(g,a);}
   // benches
   for(const b of benchHash.q(ox-20,oy-20,x1+20,y1+20,QB4)){g.save();g.translate(b.x,b.y);g.rotate(b.a);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(-11,-2,24,8);g.fillStyle='#5d3f27';g.fillRect(-12,-4,24,8);g.fillStyle='#8a6240';g.fillRect(-12,-4,24,3.5);g.restore();}
   // buildings
@@ -1782,6 +1784,16 @@ function drawHeli(){
   ctx.strokeStyle='rgba(30,30,30,.55)';ctx.lineWidth=4;ctx.beginPath();for(let i=0;i<2;i++){const a=h.rot+i*Math.PI/2;ctx.moveTo(Math.cos(a)*-60,Math.sin(a)*-60);ctx.lineTo(Math.cos(a)*60,Math.sin(a)*60);}ctx.stroke();
   ctx.fillStyle=Math.floor(time*6)%2?'#ff2b2b':'#2b6bff';ctx.beginPath();ctx.arc(0,0,3,0,TAU);ctx.fill();ctx.restore();
 }
+// tree crowns are redrawn above people and cars standing under them (the player's crown is see-through)
+const QBT=[];let canopyF=0;
+function drawCanopies(vx0,vy0,vx1,vy1){
+  canopyF++;const list=[];
+  const take=(x,y,r,a)=>{if(x<vx0-40||x>vx1+40||y<vy0-40||y>vy1+40)return;for(const t of treeHash.q(x-r,y-r,x+r,y+r,QBT)){if((t.x-x)**2+(t.y-y)**2>(t.r+r)**2)continue;if(t._f!==canopyF){t._f=canopyF;t._a=a;list.push(t);}else t._a=Math.min(t._a,a);}};
+  for(const p of peds)take(p.x,p.y,9,1);
+  for(const c of cars)if(c.level>=0&&c!==player.car)take(c.x,c.y,c.spec.L*0.5,1);
+  if(gameState==='play'){if(player.car)take(player.car.x,player.car.y,player.car.spec.L*0.5,0.55);else take(player.x,player.y,11,0.55);}
+  for(const t of list){ctx.globalAlpha=t._a;drawTree(ctx,t);}ctx.globalAlpha=1;
+}
 function render(){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1a1d22';ctx.fillRect(0,0,SW,SH);
   if(!MAP)return;
@@ -1812,6 +1824,7 @@ function render(){
   }
   for(const c of cars)if(c.level>=0&&vis(c,60))drawCar(c);
   if(gameState==='play'&&player.car&&deathT<=0){const c=player.car;ctx.strokeStyle='rgba(255,210,63,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(c.x+Math.cos(c.a)*(c.spec.L/2+10),c.y+Math.sin(c.a)*(c.spec.L/2+10));ctx.lineTo(c.x+Math.cos(c.a+0.3)*(c.spec.L/2+2),c.y+Math.sin(c.a+0.3)*(c.spec.L/2+2));ctx.lineTo(c.x+Math.cos(c.a-0.3)*(c.spec.L/2+2),c.y+Math.sin(c.a-0.3)*(c.spec.L/2+2));ctx.closePath();ctx.stroke();}
+  drawCanopies(vx0,vy0,vx1,vy1);
   nightN=nightness(gameMin);winSegs.length=0;
   drawSignals(vx0,vy0,vx1,vy1);
   drawLandmarkFx(vx0,vy0,vx1,vy1);
