@@ -314,8 +314,8 @@ function stripPoly(pts,w){const h=w/2,L=[],R=[];
 function makeCenterLM(LM){
   const A=LM.areas,FL=LM.flats,RD=LM.roads,TR=LM.trees,LP=LM.lamps,FN=LM.fountains,XB=LM.extraBld||(LM.extraBld=[]);
   const sped=(n,pts,w,b)=>({n,p:pts,lvl:0,prof:makeProfile({mode:'ped',pedW:w,benches:!!b},'pedestrian',w)});
-  const voidsOf=(P,out)=>{const xs=P.map(q=>q[0]),ys=P.map(q=>q[1]);for(let x=Math.min(...xs);x<Math.max(...xs);x+=16)for(let y=Math.min(...ys);y<Math.max(...ys);y+=16){
-      if(pip(x+8,y+8,P)||pip(x+2,y+2,P)||pip(x+14,y+14,P)||pip(x+2,y+14,P)||pip(x+14,y+2,P))out.push({x,y,w:16,h:16,kind:'void'});}};
+  const voidsOf=(P,out)=>{const xs=P.map(q=>q[0]),ys=P.map(q=>q[1]);for(let x=Math.min(...xs);x<Math.max(...xs);x+=10)for(let y=Math.min(...ys);y<Math.max(...ys);y+=10){
+      if(pip(x+5,y+5,P))out.push({x,y,w:10,h:10,kind:'void'});}};
   const comp=(name,parts,seed)=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const pt of parts){pt.P._info=polyInfoO(pt.P);for(const q of pt.P){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1]);}if(!pt.noCol)voidsOf(pt.P,XB);}
     XB.push({x:x0,y:y0,w:x1-x0,h:y1-y0,kind:'lmComp',lm:{name,parts},nocol:true,col:'#e8e6df',ht:Math.max(...parts.map(p=>p.ht)),seed});};
   const box=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
@@ -330,8 +330,8 @@ function makeCenterLM(LM){
   FN.push([7172,4922],[7289,4922]);
   // the two long colonnaded buildings fanning toward the monument, and the twin towers with rooftop billboards
   comp('Дом на площади Республики',[
-    {P:stripPoly([[6730,4934],[7030,4934],[7092,4846]],36),ht:3.6,fl:8,style:'colon',banner:[[6740,4916],[7020,4916]]},
-    {P:stripPoly([[7368,4846],[7430,4934],[7732,4934]],36),ht:3.6,fl:8,style:'colon',banner:[[7440,4916],[7722,4916]]},
+    {P:stripPoly([[6730,4934],[7030,4934],[7074,4872]],36),ht:3.6,fl:8,style:'colon',banner:[[6740,4916],[7020,4916]]},
+    {P:stripPoly([[7386,4872],[7430,4934],[7732,4934]],36),ht:3.6,fl:8,style:'colon',banner:[[7440,4916],[7722,4916]]},
     {P:cham(7096,4730,7156,4814,12),ht:7,fl:16,style:'tower',bill:{x0:7100,x1:7152,y:4772,txt:'ҚАЗАҚСТАН'}},
     {P:cham(7302,4730,7362,4814,12),ht:7,fl:16,style:'tower',bill:{x0:7306,x1:7358,y:4772,txt:'АЛМАТЫ'}}],2121);
   // ordinary houses at the back of the block
