@@ -212,29 +212,42 @@ const LM_HT={mall:3.2,bazaar:2,station:2.2,cathedral:3.5,monument:7,stadium:1,to
 const WALL_COL={mall:'#6d7d93',bazaar:'#d8d0b8',station:'#d9cfb2',cathedral:'#e3c35a',monument:'#b8b2a2'};
 // ================================================================ landmarks
 function bez(a,c,b,n){const out=[];for(let i=0;i<=n;i++){const t=i/n,u=1-t;out.push([u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]]);}return out;}
+const circ=(cx,cy,r,n)=>{const o=[];for(let i=0;i<(n||20);i++){const a=i/(n||20)*TAU;o.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]);}return o;};
 function makeLandmarks(){
-  // Гостиница «Казахстан»: east side of Dostyk between the ends of Shevchenko and Abay
-  const O=[9300,4000],L=(u,v)=>[O[0]+u,O[1]+v],LL=pts=>pts.map(p=>L(p[0],p[1]));
-  const podium=LL([[90,40],[440,40],[440,330],...bez([90,330],[-10,185],[90,40],10).slice(0,-1)]);
-  const tower=LL([[300,70],[300,300],...bez([300,300],[60,185],[300,70],14).slice(1,-1)]);
-  return[{name:'Гостиница «Казахстан»',kind:'hotelKZ',rect:[O[0],O[1],O[0]+760,O[1]+560],
-    podium,tower,podiumHt:1.2,towerHt:8,crownHt:1.7,
-    lawns:[[L(470,30),L(750,30),L(750,370),L(470,370)],[L(20,540),L(740,540),L(740,555),L(20,555)]],
-    pools:[[L(70,390),L(330,520)],[L(370,390),L(640,520)]],
-    fountains:[L(200,455),L(505,455)]}];
+  // ---- Гостиница «Казахстан» (Dostyk, near the end of Shevchenko): oval tower rounded on both sides, vertical shaft and the
+  // glass "sun" dome on the south side, stylobate with a rounded west front and a drop-off circle by Dostyk,
+  // two stacked pools south of the stylobate (middle of the block, not on Abay), lawn toward Abay; Kaldayakov park behind up to the bypass
+  const tower=[];for(let i=0;i<28;i++){const a=i/28*TAU;tower.push([9588+Math.cos(a)*108,4122+Math.sin(a)*66]);}
+  const podium=[[9440,4046],[9732,4046],[9732,4262],[9440,4262],...bez([9440,4262],[9360,4154],[9440,4046],10).slice(1,-1)];
+  // the building is turned so the shaft and the round sun dome are at the back, facing the park; rounded stylobate end faces the pools
+  const RC=[9586,4154],NC=[9560,4110],rot=p=>[NC[0]+(p[1]-RC[1]),NC[1]-(p[0]-RC[0])],rotA=a=>a.map(rot),rotC=([x,y,r])=>[...rot([x,y]),r];
+  const hotel={name:'Гостиница «Казахстан»',kind:'hotelKZ',rect:[9300,3920,9752,4560],podium:rotA(podium),tower:rotA(tower),spine:rotA([[9576,4182],[9600,4182],[9600,4206],[9576,4206]]),
+    podiumHt:1.3,towerHt:8,crownHt:1.7,sun:rotC([9588,4234,24]),skylights:[[9458,4076,11],[9460,4236,11],[9712,4070,11],[9712,4238,11],[9690,4214,9],[9486,4214,9]].map(rotC)};
+  const park='Парк им. Шамши Калдаякова',C=[9905,4285],F=[9905,4112];
+  const ped=(n,pts,w)=>({n,p:pts,lvl:0,prof:makeProfile({mode:'ped',pedW:w||24,benches:true},'pedestrian',w||24)});
+  return{hotel,fountains:[[9535,4318],[9640,4412],F],
+    roads:[ped(park,[[9905,4004],[9905,4556]]),ped(park,[[9752,4285],[10058,4285]]),ped(park,[[9762,4012],C]),ped(park,[[9998,4012],C]),ped(park,[[9762,4552],C]),ped(park,[[9998,4552],C])],
+    areas:[{n:park,t:'plaza',poly:circ(C[0],C[1],62,24)},{n:park,t:'plaza',poly:circ(F[0],F[1],52,24)},
+      {n:park,t:'sand',poly:[[9772,4372],[9850,4372],[9850,4432],[9772,4432]]},{n:park,t:'sand',poly:[[9930,4440],[9995,4440],[9995,4500],[9930,4500]]},
+      {n:park,t:'park',poly:[[9752,4000],[10062,4000],[10062,4560],[9752,4560]]},
+      {n:'Гостиница «Казахстан»',t:'park',poly:[[9306,4290],[9404,4290],[9404,4470],[9306,4470]]},
+      {n:'Гостиница «Казахстан»',t:'park',poly:[[9306,4490],[9746,4490],[9746,4556],[9306,4556]]},
+      {n:hotel.name,t:'lm',poly:[[9300,3920],[9752,3920],[9752,4560],[9300,4560]]}],
+    flats:[{x:9420,y:4286,w:250,h:66,kind:'pool',fountains:[[9535,4318]],islands:[]},{x:9420,y:4372,w:250,h:84,kind:'pool',fountains:[[9640,4412]],islands:[[9478,4414,32,20]]},
+      {x:F[0]-30,y:F[1]-30,w:60,h:60,kind:'rpool',fountains:[F]},{x:10014,y:4060,w:34,h:440,kind:'pond'},{x:C[0]-18,y:C[1]-14,w:36,h:28,kind:'camels'},
+      {x:9324,y:4128,w:50,h:50,kind:'island'}],
+    trees:(()=>{const t=[];for(let x=9330;x<9745;x+=48)t.push([x,3934,11]);for(let y=4290;y<4470;y+=44)t.push([9700,y,12]);
+      t.push([9470,4410,12],[9488,4422,10],[9349,4153,14]);return t;})()};
 }
-let landmarks=[];
+let landmarks=[],LM=null;
 function setupLandmarks(map){
-  landmarks=[];if(!map.editor)return;
-  for(const lm of makeLandmarks()){
-    const [x0,y0,x1,y1]=lm.rect;landmarks.push(lm);
-    for(const lw of lm.lawns){const xs=lw.map(p=>p[0]),ys=lw.map(p=>p[1]);areas.unshift({n:lm.name,t:'park',poly:lw,r:[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]});}
-    areas.splice(lm.lawns.length,0,{n:lm.name,t:'lm',poly:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],r:[x0,y0,x1,y1]});
-    const xs=lm.podium.map(p=>p[0]),ys=lm.podium.map(p=>p[1]);
-    addBuilding({x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys),kind:lm.kind,lm,col:'#8f9399',ht:lm.towerHt,seed:4242});
-    for(const [a,b] of lm.pools){const pb={x:a[0],y:a[1],w:b[0]-a[0],h:b[1]-a[1],kind:'pool',col:'#4f9fd6',ht:0,seed:5};pb.fountains=lm.fountains.filter(f=>f[0]>a[0]&&f[0]<b[0]&&f[1]>a[1]&&f[1]<b[1]);addBuilding(pb);}
-  }
+  landmarks=[];if(!LM)return;const lm=LM.hotel;landmarks.push(LM);
+  for(let i=LM.areas.length-1;i>=0;i--){const a=LM.areas[i];const xs=a.poly.map(p=>p[0]),ys=a.poly.map(p=>p[1]);a.r=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];areas.unshift(a);}
+  const xs=lm.podium.map(p=>p[0]),ys=lm.podium.map(p=>p[1]);
+  addBuilding({x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys),kind:lm.kind,lm,col:'#8f9399',ht:lm.towerHt,seed:4242});
+  for(const f of LM.flats)addBuilding(Object.assign({col:'#4f9fd6',ht:0,seed:5},f));
 }
+function landmarkTrees(){if(!LM)return;for(const [x,y,r] of LM.trees)if(!inBuilding(x,y)||true)addTree(x,y,r,1);}
 function addBuilding(b){buildings.push(b);bldHash.add(b,b.x,b.y,b.x+b.w,b.y+b.h);}
 function addTree(x,y,r,kind){const t={x,y,r,k:kind||0};trees.push(t);treeHash.add(t,x-r,y-r,x+r,y+r);}
 
@@ -294,7 +307,7 @@ function genTrees(){
       const narrow=e.hw<40;
       for(const side of [-1,1]){
         if(P.trees)for(let s=26;s<e.len-26;s+=44+rng()*6){const p=edgePoint(e,s);const off=side*(e.hw-16);const x=p.x-p.ty*off,y=p.y+p.tx*off;if(!sideClear(x,y,e,8)||inBuilding(x,y))continue;addTree(x,y,13+rng()*3,1);}
-        if(P.benches)for(let s=40;s<e.len-40;s+=narrow?95:85){const p=edgePoint(e,s);const off=side*(narrow?e.hw-10:e.hw-34);const x=p.x-p.ty*off,y=p.y+p.tx*off;if(!sideClear(x,y,e,6))continue;addBench(x,y,Math.atan2(p.ty,p.tx));}
+        if(P.benches)for(let s=40;s<e.len-40;s+=narrow?95:85){const p=edgePoint(e,s);const off=side*(narrow?e.hw+9:e.hw-34);const x=p.x-p.ty*off,y=p.y+p.tx*off;if(!sideClear(x,y,e,6))continue;addBench(x,y,Math.atan2(p.ty,p.tx));}
       }
       continue;}
     for(const side of [-1,1])for(let s=24;s<e.len-24;s+=40+rng()*8){
@@ -324,7 +337,7 @@ function genLamps(){
   const add=(x,y)=>{if(inBuilding(x,y))return;const l={x,y};lamps.push(l);lampHash.add(l,x-1,y-1,x+1,y+1);};
   for(const e of edges){const P=e.prof;const at=(s,off)=>{const p=edgePoint(e,s);add(p.x-p.ty*off,p.y+p.tx*off);};
     const [ta,tb]=trimOf(e);
-    if(e.ped){if(e.hw<20)continue;for(let s=60;s<e.len-30;s+=130)for(const sd of (e.hw>=40?[-1,1]:[1]))at(s,sd*(e.hw-(e.hw>=40?8:4)));continue;}
+    if(e.ped){if(e.hw<10)continue;for(let s=60;s<e.len-30;s+=130)for(const sd of (e.hw>=40?[-1,1]:[1]))at(s,sd*(e.hw>=40?e.hw-8:e.hw<20?e.hw+6:e.hw-4));continue;}
     if(e.level===-1){for(let s=60;s<e.len-20;s+=120)for(const sd of [-1,1])at(s,sd*(e.hw+1));continue;}
     for(let s=85;s<e.len-20;s+=170){if(s<e.a.maxHW+25||e.len-s<e.b.maxHW+25)continue;for(const sd of [-1,1])at(s,sd*(e.hw+6));}
     if(P.med>=40&&P.medType!=='tram')for(let s=ta+60;s<e.len-tb-30;s+=220)at(s,0);
@@ -368,7 +381,8 @@ function los(x0,y0,x1,y1){const d=hyp(x1-x0,y1-y0);const n=Math.ceil(d/22);for(l
 
 function buildWorld(map){
   MAP=map;W=map.W;H=map.H;
-  buildGraph(map.roads);
+  LM=map.editor?makeLandmarks():null;
+  buildGraph(LM?map.roads.concat(LM.roads):map.roads);
   segs=[];segHash=new SHash(256);
   for(const e of edges)for(let i=0;i<e.pts.length-1;i++){const [x0,y0]=e.pts[i],[x1,y1]=e.pts[i+1];const s={x0,y0,x1,y1,hw:e.hw,e,i};segs.push(s);const m=e.hw+30;segHash.add(s,Math.min(x0,x1)-m,Math.min(y0,y1)-m,Math.max(x0,x1)+m,Math.max(y0,y1)+m);}
   areas=(map.areas||[]).slice();rivers=map.rivers||[];rails=map.rails||[];
@@ -377,7 +391,7 @@ function buildWorld(map){
   for(const a of areas)for(const s of (a.solid||[]))addBuilding({x:s[0],y:s[1],w:s[2],h:s[3],kind:s[4],lm:true,col:'#999',ht:LM_HT[s[4]]||3,seed:1});
   setupLandmarks(map);
   for(const s of (map.solids||[]))addBuilding({x:s[0],y:s[1],w:s[2],h:s[3],kind:s[4],lm:true,col:'#9aa0a8',ht:LM_HT[s[4]]||3,seed:7});
-  genBuildings();genTrees();genLamps();
+  genBuildings();genTrees();landmarkTrees();genLamps();
   renderMinimap();
   tileCache.clear();
 }
@@ -562,11 +576,12 @@ function drawArea(g,a){
   else if(a.t==='green'){polyPath(g,P);g.fillStyle='#7f9a5f';g.fill();}
   else if(a.t==='plaza'){polyPath(g,P);g.fillStyle=COL.plaza;g.fill();g.save();polyPath(g,P);g.clip();g.strokeStyle='rgba(0,0,0,.07)';g.lineWidth=1;g.beginPath();for(let x=r[0];x<r[2];x+=24){g.moveTo(x,r[1]);g.lineTo(x,r[3]);}for(let y=r[1];y<r[3];y+=24){g.moveTo(r[0],y);g.lineTo(r[2],y);}g.stroke();g.restore();}
   else if(a.t==='lot'){polyPath(g,P);g.fillStyle=COL.lot;g.fill();}
+  else if(a.t==='sand'){polyPath(g,P);g.fillStyle='#d9c79a';g.fill();g.strokeStyle='#a8957a';g.lineWidth=3;g.stroke();const cx=(r[0]+r[2])/2,cy=(r[1]+r[3])/2;g.fillStyle='#c0392b';g.fillRect(cx-22,cy-6,14,12);g.fillStyle='#2e86c1';g.beginPath();g.arc(cx+14,cy,8,0,TAU);g.fill();g.strokeStyle='#555';g.lineWidth=2;g.beginPath();g.moveTo(cx-30,cy+18);g.lineTo(cx+30,cy+18);g.stroke();}
   else if(a.t==='lm'){polyPath(g,P);g.fillStyle='#d6cfbf';g.fill();g.save();polyPath(g,P);g.clip();g.strokeStyle='rgba(120,100,70,.13)';g.lineWidth=1.2;g.beginPath();for(let x=r[0];x<r[2];x+=30){g.moveTo(x,r[1]);g.lineTo(x,r[3]);}for(let y=r[1];y<r[3];y+=30){g.moveTo(r[0],y);g.lineTo(r[2],y);}g.stroke();g.restore();polyPath(g,P);g.strokeStyle='#b9b09c';g.lineWidth=4;g.stroke();}
   else if(a.t==='rink'){const [x0,y0,x1,y1]=r;g.fillStyle='#8a8f96';g.beginPath();g.ellipse((x0+x1)/2,(y0+y1)/2,(x1-x0)/2,(y1-y0)/2,0,0,TAU);g.fill();g.fillStyle='#dff1fb';g.beginPath();g.ellipse((x0+x1)/2,(y0+y1)/2,(x1-x0)/2-22,(y1-y0)/2-22,0,0,TAU);g.fill();g.strokeStyle='#6fa8d8';g.lineWidth=4;g.beginPath();g.ellipse((x0+x1)/2,(y0+y1)/2,(x1-x0)/2-90,(y1-y0)/2-90,0,0,TAU);g.stroke();
     g.fillStyle='#3a5f8a';g.font='bold 60px sans-serif';g.textAlign='center';g.fillText('MEDEU',(x0+x1)/2,(y0+y1)/2+20);}
 }
-const FLAT={stadium:1,tower:1,pool:1};
+const FLAT={stadium:1,tower:1,pool:1,rpool:1,pond:1,camels:1,island:1};
 function drawBuilding(g,b){
   const {x,y,w,h}=b;
   if(b.kind==='stadium'){g.fillStyle='#8b8f96';g.beginPath();g.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,TAU);g.fill();g.fillStyle='#a8acb3';g.beginPath();g.ellipse(x+w/2,y+h/2,w/2-14,h/2-14,0,0,TAU);g.fill();g.fillStyle='#b4553f';g.beginPath();g.ellipse(x+w/2,y+h/2,w/2-38,h/2-44,0,0,TAU);g.fill();g.fillStyle='#4f9a43';g.fillRect(x+w/2-(w/2-62),y+h/2-(h/2-80),(w/2-62)*2,(h/2-80)*2);g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=2;g.strokeRect(x+w/2-(w/2-66),y+h/2-(h/2-84),(w/2-66)*2,(h/2-84)*2);g.beginPath();g.moveTo(x+w/2-(w/2-66),y+h/2);g.lineTo(x+w/2+(w/2-66),y+h/2);g.stroke();g.beginPath();g.arc(x+w/2,y+h/2,24,0,TAU);g.stroke();return;}
@@ -579,8 +594,14 @@ function drawBuilding(g,b){
   if(b.kind==='pool'){g.fillStyle='#bdb6a5';rr(g,x-8,y-8,w+16,h+16,18);g.fill();g.fillStyle='#9e9787';rr(g,x-2,y-2,w+4,h+4,14);g.fill();
     const gr=g.createLinearGradient(x,y,x+w,y+h);gr.addColorStop(0,'#5fb0e0');gr.addColorStop(1,'#3a82bf');g.fillStyle=gr;rr(g,x,y,w,h,12);g.fill();
     g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=2;for(let i=1;i<4;i++){g.beginPath();g.moveTo(x+12,y+h*i/4);g.lineTo(x+w-12,y+h*i/4-6);g.stroke();}
+    for(const [ix,iy,rx,ry] of (b.islands||[])){g.fillStyle='#bdb6a5';g.beginPath();g.ellipse(ix,iy,rx+5,ry+5,0.3,0,TAU);g.fill();g.fillStyle='#7fae5c';g.beginPath();g.ellipse(ix,iy,rx,ry,0.3,0,TAU);g.fill();}
     for(const f of (b.fountains||[])){g.fillStyle='#bdb6a5';g.beginPath();g.arc(f[0],f[1],26,0,TAU);g.fill();g.fillStyle='#6cc0ea';g.beginPath();g.arc(f[0],f[1],19,0,TAU);g.fill();g.fillStyle='#9e9787';g.beginPath();g.arc(f[0],f[1],5,0,TAU);g.fill();}
     return;}
+  if(b.kind==='rpool'){const cx=x+w/2,cy=y+h/2;g.fillStyle='#bdb6a5';g.beginPath();g.arc(cx,cy,w/2,0,TAU);g.fill();g.fillStyle='#4f9fd6';g.beginPath();g.arc(cx,cy,w/2-7,0,TAU);g.fill();g.fillStyle='#bdb6a5';g.beginPath();g.arc(cx,cy,9,0,TAU);g.fill();return;}
+  if(b.kind==='pond'){g.fillStyle='#8fa678';rr(g,x-6,y-6,w+12,h+12,(Math.min(w,h)+12)/2);g.fill();const gr=g.createLinearGradient(x,y,x+w,y+h);gr.addColorStop(0,'#78bde6');gr.addColorStop(1,'#4b93c8');g.fillStyle=gr;rr(g,x,y,w,h,Math.min(w,h)/2);g.fill();g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=2;g.beginPath();if(w>h){g.moveTo(x+30,y+h*0.4);g.lineTo(x+w-30,y+h*0.35);}else{g.moveTo(x+w*0.4,y+30);g.lineTo(x+w*0.35,y+h-30);}g.stroke();return;}
+  if(b.kind==='camels'){const cx=x+w/2,cy=y+h/2;g.fillStyle='#bfb49a';g.beginPath();g.arc(cx,cy,24,0,TAU);g.fill();g.fillStyle='#9c8a66';g.beginPath();g.arc(cx,cy,18,0,TAU);g.fill();
+    for(const [dx,dy,a] of [[-6,-3,0.3],[7,4,-0.4]]){g.save();g.translate(cx+dx,cy+dy);g.rotate(a);g.fillStyle='#8a5a2b';g.beginPath();g.ellipse(0,0,10,5,0,0,TAU);g.fill();g.fillStyle='#a36a33';g.beginPath();g.arc(-3,0,3.2,0,TAU);g.arc(3,0,3.2,0,TAU);g.fill();g.fillStyle='#8a5a2b';g.fillRect(9,-1.5,6,3);g.beginPath();g.arc(15,0,2.5,0,TAU);g.fill();g.restore();}return;}
+  if(b.kind==='island'){const cx=x+w/2,cy=y+h/2;g.fillStyle='#bdb6a5';g.beginPath();g.arc(cx,cy,w/2,0,TAU);g.fill();g.fillStyle='#7fae5c';g.beginPath();g.arc(cx,cy,w/2-5,0,TAU);g.fill();return;}
   g.fillStyle=b.col;g.fillRect(x,y,w,h);
   if(b.kind==='house'){
     g.fillStyle='rgba(0,0,0,.18)';if(w>h)g.fillRect(x,y+h/2,w,h/2);else g.fillRect(x+w/2,y,w/2,h);
@@ -597,11 +618,11 @@ function renderMinimap(){
   MS=Math.min(1100/W,1100/H);mapCanvas=document.createElement('canvas');mapCanvas.width=Math.ceil(W*MS);mapCanvas.height=Math.ceil(H*MS);
   const g=mapCanvas.getContext('2d');g.scale(MS,MS);g.fillStyle='#3d4a37';g.fillRect(0,0,W,H);
   if(!MAP.custom){const gr=g.createLinearGradient(0,H*0.64,0,H);gr.addColorStop(0,'rgba(40,70,35,0)');gr.addColorStop(.6,'rgba(40,70,35,.9)');gr.addColorStop(.9,'rgba(120,125,120,.9)');gr.addColorStop(1,'rgba(225,230,235,1)');g.fillStyle=gr;g.fillRect(0,H*0.64,W,H*0.36);}
-  for(const a of areas.slice().reverse()){g.fillStyle=a.t==='lm'?'#b9b2a2':a.t==='park'?'#4f7f3a':a.t==='green'?'#536b40':a.t==='rink'?'#bfe3f5':a.t==='lot'?'#40434a':'#8d8778';polyPath(g,a.poly||[[a.r[0],a.r[1]],[a.r[2],a.r[1]],[a.r[2],a.r[3]],[a.r[0],a.r[3]]]);g.fill();}
+  for(const a of areas.slice().reverse()){g.fillStyle=a.t==='sand'?'#cdbb8e':a.t==='lm'?'#b9b2a2':a.t==='park'?'#4f7f3a':a.t==='green'?'#536b40':a.t==='rink'?'#bfe3f5':a.t==='lot'?'#40434a':'#8d8778';polyPath(g,a.poly||[[a.r[0],a.r[1]],[a.r[2],a.r[1]],[a.r[2],a.r[3]],[a.r[0],a.r[3]]]);g.fill();}
   g.lineCap='round';g.lineJoin='round';
   for(const R of rivers){g.strokeStyle='#3f78ad';g.lineWidth=R.w+20;strokePoly(g,R.p);}
   for(const R of rails){g.strokeStyle='#6c6358';g.lineWidth=26;strokePoly(g,R.p);}
-  for(const b of buildings){g.fillStyle=b.kind==='pool'?'#4f8fc4':b.kind==='hotelKZ'?'#c9b26a':'#596059';g.fillRect(b.x,b.y,b.w,b.h);}
+  for(const b of buildings){g.fillStyle=(b.kind==='pool'||b.kind==='rpool'||b.kind==='pond')?'#4f8fc4':b.kind==='hotelKZ'?'#c9b26a':'#596059';g.fillRect(b.x,b.y,b.w,b.h);}
   for(const s of segs.slice().sort((a,b)=>a.e.level-b.e.level||(a.e.ped?-1:0)-(b.e.ped?-1:0))){const e=s.e;g.strokeStyle=e.ped?'#c4b58c':e.level<0?'#9b978d':e.cls==='A'?'#f0e6c8':'#d8d4ca';g.lineWidth=e.ped?e.hw*2+8:s.hw*2+(e.cls==='A'?30:22);g.beginPath();g.moveTo(s.x0,s.y0);g.lineTo(s.x1,s.y1);g.stroke();}
 }
 
@@ -1451,30 +1472,39 @@ function extrude(P,h0,h1,cx,cy,D,colFn,bandsFn,which){
 function polyFill(P,h,cx,cy,D,col){ctx.fillStyle=col;ctx.beginPath();P.forEach((p,i)=>{const q=lift(p,h,cx,cy,D);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.closePath();ctx.fill();}
 function drawHotelKZ(b,cx,cy,D){
   const lm=b.lm,F=32;const hp=lm.podiumHt*F,ht=lm.towerHt*F,hc=ht+lm.crownHt*F;
-  // stylobate
-  extrude(lm.podium,0,hp,cx,cy,D,e=>wallShade('#5a6573',e),(a0,b0,a1,b1)=>{ctx.strokeStyle='rgba(225,215,190,.75)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(lerp(a0[0],a1[0],.82),lerp(a0[1],a1[1],.82));ctx.lineTo(lerp(b0[0],b1[0],.82),lerp(b0[1],b1[1],.82));ctx.stroke();},'out');
-  polyFill(lm.podium,hp,cx,cy,D,'#8f9399');
-  {const s=hp/Math.max(D-hp,D*0.35);ctx.save();ctx.translate(-cx*s,-cy*s);ctx.scale(1+s,1+s);ctx.strokeStyle='#d9cfae';ctx.lineWidth=3;ctx.beginPath();lm.podium.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.stroke();
-    for(const [u,v,r] of [[400,80,16],[400,290,16],[120,95,12],[120,275,12],[370,185,20]]){const x=lm.rect[0]+u,y=lm.rect[1]+v;ctx.fillStyle='#d8cfb4';ctx.beginPath();ctx.arc(x,y,r+4,0,TAU);ctx.fill();ctx.fillStyle='#6f7680';ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();}ctx.restore();}
-  // tower: blue glass with light floor bands
-  const floors=14;
-  extrude(lm.tower,hp,ht,cx,cy,D,e=>wallShade('#86a6c8',e),(a0,b0,a1,b1,e)=>{
-    ctx.strokeStyle='rgba(240,234,218,.7)';const len=hyp(a1[0]-a0[0],a1[1]-a0[1]);ctx.lineWidth=clamp(len/floors*0.3,0.6,3);ctx.beginPath();
-    for(let i=1;i<floors;i++){const t=i/floors;ctx.moveTo(lerp(a0[0],a1[0],t),lerp(a0[1],a1[1],t));ctx.lineTo(lerp(b0[0],b1[0],t),lerp(b0[1],b1[1],t));
-      if(nightN>0.05&&((b.seed+i*7+Math.round(e.a[0]))%5)<2){const t2=(i-0.5)/floors;winSegs.push(lerp(a0[0],a1[0],t2),lerp(a0[1],a1[1],t2),lerp(b0[0],b1[0],t2),lerp(b0[1],b1[1],t2),ctx.lineWidth*1.3,0);}}
-    ctx.stroke();},'out');
-  polyFill(lm.tower,ht,cx,cy,D,'#5d6168');
+  // stylobate: dark glass with a light band, flat roof with round skylights and the glass "sun" dome toward the park
+  extrude(lm.podium,0,hp,cx,cy,D,e=>wallShade('#56616f',e),(a0,b0,a1,b1)=>{ctx.fillStyle='rgba(226,212,170,.95)';ctx.beginPath();ctx.moveTo(lerp(a0[0],a1[0],.72),lerp(a0[1],a1[1],.72));ctx.lineTo(lerp(b0[0],b1[0],.72),lerp(b0[1],b1[1],.72));ctx.lineTo(b1[0],b1[1]);ctx.lineTo(a1[0],a1[1]);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(30,35,45,.35)';ctx.lineWidth=1;ctx.beginPath();for(let k=1;k<6;k++){const t=k/6;ctx.moveTo(lerp(a0[0],b0[0],t),lerp(a0[1],b0[1],t));ctx.lineTo(lerp(lerp(a0[0],a1[0],.72),lerp(b0[0],b1[0],.72),t),lerp(lerp(a0[1],a1[1],.72),lerp(b0[1],b1[1],.72),t));}ctx.stroke();},'out');
+  polyFill(lm.podium,hp,cx,cy,D,'#8e9298');
+  {const s=hp/Math.max(D-hp,D*0.35);ctx.save();ctx.translate(-cx*s,-cy*s);ctx.scale(1+s,1+s);
+    ctx.strokeStyle='#ddd0aa';ctx.lineWidth=5;ctx.beginPath();lm.podium.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.stroke();
+    for(const [x,y,r] of lm.skylights){ctx.fillStyle='#d8cfb4';ctx.beginPath();ctx.arc(x,y,r+4,0,TAU);ctx.fill();ctx.fillStyle='#6d747e';ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();}
+    const [sx,sy,sr]=lm.sun;ctx.fillStyle='#e3d6b0';ctx.beginPath();ctx.arc(sx,sy,sr+5,0,TAU);ctx.fill();ctx.fillStyle='#b9c7d6';ctx.beginPath();ctx.arc(sx,sy,sr,0,TAU);ctx.fill();
+    ctx.strokeStyle='#f4ecd6';ctx.lineWidth=3;ctx.beginPath();for(let k=0;k<12;k++){const a=k/12*TAU;ctx.moveTo(sx+Math.cos(a)*6,sy+Math.sin(a)*6);ctx.lineTo(sx+Math.cos(a)*(sr+12),sy+Math.sin(a)*(sr+12));}ctx.stroke();
+    ctx.fillStyle='#e9dcb4';ctx.beginPath();ctx.arc(sx,sy,8,0,TAU);ctx.fill();ctx.restore();}
+  // tower: curved glass front toward the park, flat back with a vertical shaft toward the pools, light crown belt
+  const floors=14;const towerWalls=()=>extrude(lm.tower,hp,ht,cx,cy,D,e=>wallShade('#86a6c8',e),(a0,b0,a1,b1,e)=>{
+    const tb=0.84;ctx.strokeStyle='rgba(240,234,218,.7)';const len=hyp(a1[0]-a0[0],a1[1]-a0[1]);ctx.lineWidth=clamp(len/floors*0.3,0.6,3);ctx.beginPath();
+    for(let i=1;i<floors;i++){const t=i/floors*tb;ctx.moveTo(lerp(a0[0],a1[0],t),lerp(a0[1],a1[1],t));ctx.lineTo(lerp(b0[0],b1[0],t),lerp(b0[1],b1[1],t));
+      if(nightN>0.05&&((b.seed+i*7+Math.round(e.a[0]))%5)<2){const t2=(i-0.5)/floors*tb;winSegs.push(lerp(a0[0],a1[0],t2),lerp(a0[1],a1[1],t2),lerp(b0[0],b1[0],t2),lerp(b0[1],b1[1],t2),ctx.lineWidth*1.3,0);}}
+    ctx.stroke();
+    const q=(t)=>[lerp(a0[0],a1[0],t),lerp(a0[1],a1[1],t),lerp(b0[0],b1[0],t),lerp(b0[1],b1[1],t)];const u=q(tb),v=q(1);
+    ctx.fillStyle=wallShade('#e7d8ab',e);ctx.beginPath();ctx.moveTo(u[0],u[1]);ctx.lineTo(u[2],u[3]);ctx.lineTo(v[2],v[3]);ctx.lineTo(v[0],v[1]);ctx.closePath();ctx.fill();
+    const m=q(tb+0.06);ctx.strokeStyle='#c9a34b';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(m[0],m[1]);ctx.lineTo(m[2],m[3]);ctx.stroke();},'out');
+  const spine=()=>{extrude(lm.spine,hp,ht+10,cx,cy,D,e=>wallShade('#c9cdd3',e),null,'out');polyFill(lm.spine,ht+10,cx,cy,D,'#b8bcc2');};
+  const tc=lm.tower._c||(lm.tower._c=lm.tower.reduce((m,p)=>[m[0]+p[0]/lm.tower.length,m[1]+p[1]/lm.tower.length],[0,0]));const sc=lm.spine.reduce((m,p)=>[m[0]+p[0]/4,m[1]+p[1]/4],[0,0]);
+  if((cx-tc[0])*(sc[0]-tc[0])+(cy-tc[1])*(sc[1]-tc[1])>0){towerWalls();polyFill(lm.tower,ht,cx,cy,D,'#5d6168');spine();}else{spine();towerWalls();polyFill(lm.tower,ht,cx,cy,D,'#5d6168');}
   // golden crown
   extrude(lm.tower,ht,hc,cx,cy,D,e=>'#a9873a',null,'in');
   extrude(lm.tower,ht,hc,cx,cy,D,e=>wallShade('#e2c068',e),(a0,b0,a1,b1)=>{ctx.strokeStyle='rgba(120,90,30,.5)';ctx.lineWidth=1.2;ctx.beginPath();for(let k=1;k<4;k++){const t=k/4;ctx.moveTo(lerp(a0[0],b0[0],t),lerp(a0[1],b0[1],t));ctx.lineTo(lerp(a1[0],b1[0],t),lerp(a1[1],b1[1],t));}ctx.stroke();},'out');
   const info=lm.tower._info;const tipH=hc+lm.crownHt*F*0.9;
-  for(const e of info.E){const len=hyp(e.b[0]-e.a[0],e.b[1]-e.a[1]);const n=Math.max(1,Math.round(len/26));
-    for(let k=0;k<n;k++){const p0=[lerp(e.a[0],e.b[0],k/n),lerp(e.a[1],e.b[1],k/n)],p1=[lerp(e.a[0],e.b[0],(k+1)/n),lerp(e.a[1],e.b[1],(k+1)/n)];const pm=[(p0[0]+p1[0])/2+e.nx*6,(p0[1]+p1[1])/2+e.ny*6];
+  for(const e of info.E){const len=hyp(e.b[0]-e.a[0],e.b[1]-e.a[1]);const n=Math.max(1,Math.round(len/24));
+    for(let k=0;k<n;k++){const p0=[lerp(e.a[0],e.b[0],k/n),lerp(e.a[1],e.b[1],k/n)],p1=[lerp(e.a[0],e.b[0],(k+1)/n),lerp(e.a[1],e.b[1],(k+1)/n)];const pm=[(p0[0]+p1[0])/2+e.nx*8,(p0[1]+p1[1])/2+e.ny*8];
       const q0=lift(p0,hc,cx,cy,D),q1=lift(p1,hc,cx,cy,D),qt=lift(pm,tipH,cx,cy,D);
       ctx.fillStyle=(k%2)?'#f0d27a':'#d7b356';ctx.beginPath();ctx.moveTo(q0[0],q0[1]);ctx.lineTo(qt[0],qt[1]);ctx.lineTo(q1[0],q1[1]);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(110,80,20,.55)';ctx.lineWidth=1;ctx.stroke();}}
 }
 function drawLandmarkFx(vx0,vy0,vx1,vy1){
-  for(const lm of landmarks)for(const f of lm.fountains){if(f[0]<vx0-80||f[0]>vx1+80||f[1]<vy0-80||f[1]>vy1+80)continue;
+  for(const L of landmarks)for(const f of L.fountains){if(f[0]<vx0-80||f[0]>vx1+80||f[1]<vy0-80||f[1]>vy1+80)continue;
     for(let k=0;k<3;k++){const ph=(time*0.8+k/3)%1;ctx.strokeStyle='rgba(235,248,255,'+(0.7*(1-ph))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(f[0],f[1],8+ph*30,0,TAU);ctx.stroke();}
     for(let k=0;k<10;k++){const a=k/10*TAU+time*0.6,r=6+4*Math.sin(time*7+k);ctx.fillStyle='rgba(245,252,255,.85)';ctx.beginPath();ctx.arc(f[0]+Math.cos(a)*r,f[1]+Math.sin(a)*r,2.2,0,TAU);ctx.fill();}
     ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(f[0],f[1],4+1.5*Math.sin(time*9),0,TAU);ctx.fill();}
