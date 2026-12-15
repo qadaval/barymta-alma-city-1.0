@@ -1803,9 +1803,7 @@ function polyInfoC(P){let x=0,y=0;for(const q of P){x+=q[0];y+=q[1];}return [x/P
 function drawIndMon(b,cx,cy,D){
   const X=b.cx,Y=b.cy,sq=r=>[[X-r,Y-r],[X+r,Y-r],[X+r,Y+r],[X-r,Y+r]];
   const C1=b._c1||(b._c1=circ(X,Y,44,24)),C2=b._c2||(b._c2=circ(X,Y,34,20)),P0=b._p0||(b._p0=sq(16)),P1=b._p1||(b._p1=sq(11)),P2=b._p2||(b._p2=sq(15));
-  extrude(C1,0,5,cx,cy,D,e=>wallShade('#a39787',e),null,'out');polyFill(C1,5,cx,cy,D,'#b4a998');
-  extrude(C2,5,10,cx,cy,D,e=>wallShade('#9a8d7c',e),null,'out');polyFill(C2,10,cx,cy,D,'#a99d8c');
-  extrude(P0,10,40,cx,cy,D,e=>wallShade('#8e8174',e),(a0,b0,a1,b1,e)=>{const qd=quadOn(a0,b0,a1,b1);ctx.fillStyle='rgba(60,50,40,.35)';qd(.2,.8,.3,.7);},'out');
+  extrude(P0,0,40,cx,cy,D,e=>wallShade('#8e8174',e),(a0,b0,a1,b1,e)=>{const qd=quadOn(a0,b0,a1,b1);ctx.fillStyle='rgba(60,50,40,.35)';qd(.2,.8,.3,.7);},'out');
   extrude(P1,40,268,cx,cy,D,e=>wallShade('#a6998a',e),(a0,b0,a1,b1,e)=>{const qd=quadOn(a0,b0,a1,b1);ctx.fillStyle='rgba(90,75,60,.35)';for(const u of [.15,.32,.5,.68,.85])qd(0,1,u,u+0.025);ctx.fillStyle='rgba(200,170,90,.5)';qd(.3,.7,.55,.62);},'out');
   extrude(P2,268,276,cx,cy,D,e=>wallShade('#9a8d7c',e),null,'out');polyFill(P2,276,cx,cy,D,'#a89b8b');
   // the Golden Warrior on a winged snow leopard, facing south over the square
@@ -1848,6 +1846,8 @@ function drawIndSquare(g){
   const [x,y]=I.MC;g.fillStyle='#c6b9a5';g.beginPath();g.arc(x,y,70,0,TAU);g.fill();g.strokeStyle='#a5847a';g.lineWidth=3;for(const r of [52,62,70]){g.beginPath();g.arc(x,y,r,0,TAU);g.stroke();}
   g.save();polyPath(g,I.funnel);g.clip();g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.moveTo(x-8,y-6);g.lineTo(x+10,y+4);g.lineTo(x+10+70,y+4+100);g.lineTo(x-8+70,y-6+100);g.closePath();g.fill();
   g.beginPath();g.ellipse(x+82,y+112,16,9,0.9,0,TAU);g.fill();g.restore();
+  // round granite steps at the foot of the stela (drawn flat: people walk on them)
+  for(const [r,c,e] of [[46,'#b4a998','#8f8374'],[36,'#a99d8c','#857a6c'],[26,'#9e9282','#7d7264']]){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.strokeStyle=e;g.lineWidth=2;g.stroke();g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=1;g.beginPath();g.arc(x,y,r-3,0,TAU);g.stroke();}
   for(const [bx,by] of I.beds){g.fillStyle='#b4ab9b';g.beginPath();g.arc(bx,by,30,0,TAU);g.fill();g.fillStyle='#5f8f45';g.beginPath();g.arc(bx,by,25,0,TAU);g.fill();const r=mulberry32(bx);for(let i=0;i<40;i++){const a=r()*TAU,d=r()*22;g.fillStyle=['#e0475a','#f2c14e','#f6f1e7','#d2508f'][i%4];g.beginPath();g.arc(bx+Math.cos(a)*d,by+Math.sin(a)*d,2.2,0,TAU);g.fill();}}
 }
 function drawAkPlaza(g){
