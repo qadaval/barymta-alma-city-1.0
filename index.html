@@ -235,7 +235,9 @@ function makeLandmarks(){
   const statue={kind:'abayStatue',x:9356,y:4773,w:44,h:44,cx:9378,cy:4795};
   const voids=[];for(const ch of [chN,chS])for(let i=0;i<ch.length;i+=2){const [x,y]=ch[i];voids.push({x:x-11,y:y-11,w:22,h:22,kind:'void'});}
   const prFount=[[9545,4795],[9408,4668],[9636,4646],[9408,4922],[9636,4944]];
-  const lamps=[];for(let y=4600;y<5010;y+=68){lamps.push([9440,y],[9650,y]);}lamps.push([9330,4720],[9330,4870],[9545,4590],[9545,5004],[9450,5078],[9690,5078],[9930,5078],[9300,5030]);
+  const lamps=[];for(let y=4600;y<5010;y+=68){lamps.push([9440,y],[9650,y]);}for(let y=3970;y<=4340;y+=62)lamps.push([9426,y],[9694,y]);for(let x=9470;x<=9660;x+=64)lamps.push([x,3940],[x,4362]);
+  for(let y=4300;y<=4460;y+=54)lamps.push([9408,y],[9688,y]);for(let x=9330;x<=9740;x+=82)lamps.push([x,3930],[x,4478]);lamps.push([9349,4096],[9349,4210],[9356,4330],[9356,4430],[9330,4020],[9330,4250]);
+  lamps.push([9330,4720],[9330,4870],[9545,4590],[9545,5004],[9450,5078],[9690,5078],[9930,5078],[9300,5030]);
   // ---- residential block at the end of Satpaev (Dostyk to the bypass): U-shape, long bar on the south with a rounded tower at the
   // Dostyk corner, two short wings to the north; a car arch through the west wing leads into the yard (parking + playground)
   const AP='Жилой дом у Сатпаева';
@@ -273,7 +275,9 @@ function makeLandmarks(){
     for(let x=9286;x<10040;x+=34)for(let y=5212;y<5874;y+=34){const tx=x+(r()-.5)*20,ty=y+(r()-.5)*20;if(r()<0.42)continue;
       if(hyp(tx-DC[0],ty-DC[1])<345&&tx>9536)continue;if(hyp(tx-MU[0],ty-MU[1])<58)continue;if(hyp(tx-SP[0],ty-SP[1])<70)continue;if(tx>9330&&tx<9410&&ty>5576&&ty<5640)continue;if(near(tx,ty))continue;
       t.push([tx,ty,9+r()*6,r()<0.55?3:1]);}return t;})();
-  return{hotel,palace,statue,apt,yard,square:{r:SQ,chN,chS,steps:[9646,4596,9706,4992],tiles:[[9462,4712],[9462,4846],[9594,4712],[9594,4846],[9462,4779],[9594,4779]],bed:[9378,4795,46]},lamps,
+  const lights=[{x:9528,y:4108,h:300,r:170,a:0.6},{x:9528,y:4108,h:160,r:180,a:0.45},{x:9560,y:4150,h:40,r:220,a:0.3},
+    {x:9845,y:4790,h:100,r:230,a:0.45},{x:9700,y:5530,h:110,r:200,a:0.4}];
+  return{hotel,palace,statue,apt,yard,lights,square:{r:SQ,chN,chS,steps:[9646,4596,9706,4992],tiles:[[9462,4712],[9462,4846],[9594,4712],[9594,4846],[9462,4779],[9594,4779]],bed:[9378,4795,46]},lamps,
     school,schoolStatue:{kind:'abayStatue',x:MU[0]-22,y:MU[1]-22,w:44,h:44,cx:MU[0],cy:MU[1]},schoolPlaza:{C:DC,SP},
     fountains:[[9535,4318],[9640,4412],F,...prFount],
     roads:[...scRoads,ped(park,[[9905,4004],[9905,4556]]),ped(park,[[9752,4285],[10058,4285]]),ped(park,[[9762,4012],C]),ped(park,[[9998,4012],C]),ped(park,[[9762,4552],C]),ped(park,[[9998,4552],C])],
@@ -1630,6 +1634,7 @@ function drawNight(cx,cy,z,vx0,vy0,vx1,vy1){
   for(const p of particles){if(p.type==='boom')spr(lctx,SPR.white,p.x,p.y,p.size*3.5,p.life/p.max);else if(p.type==='flash')spr(lctx,SPR.white,p.x,p.y,90,0.8);}
   if(heli)spr(lctx,SPR.white,heli.x,heli.y,150,0.95);
   if(gameState==='play'){spr(lctx,SPR.white,PX(),PY(),player.car?70:95,0.3);}
+  if(LM&&LM.lights){const D=1500*baseZoom()/cam.z;for(const L of LM.lights){if(!vis(L.x,L.y,600))continue;const s=L.h/Math.max(D-L.h,D*0.35);spr(lctx,SPR.white,L.x+(L.x-cx)*s,L.y+(L.y-cy)*s,L.r*(1+s),L.a*lampI);}}
   lctx.globalAlpha=1;
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(lightCv,0,0,cv.width,cv.height);
   const dusk=Math.sin(Math.PI*N);if(dusk>0.02){ctx.fillStyle='rgba(255,120,50,'+(0.16*dusk)+')';ctx.fillRect(0,0,cv.width,cv.height);}
@@ -1659,7 +1664,10 @@ function drawNight(cx,cy,z,vx0,vy0,vx1,vy1){
 function drawBuildings3D(vx0,vy0,vx1,vy1,cx,cy){
   const D=1500*baseZoom()/cam.z;const m=Math.min(800,(vx1-vx0)*0.5);
   const list=bldHash.q(vx0-m,vy0-m,vx1+m,vy1+m,QB4);const arr=[];
-  for(const b of list){if(FLAT[b.kind])continue;const nx=clamp(cx,b.x,b.x+b.w),ny=clamp(cy,b.y,b.y+b.h);b._d=(nx-cx)*(nx-cx)+(ny-cy)*(ny-cy);arr.push(b);}
+  for(const b of list){if(FLAT[b.kind])continue;
+    {const h=(b.ht||1)*32*1.25+50,sc=h/Math.max(D-h,D*0.35);const x0=Math.min(b.x,b.x+(b.x-cx)*sc),x1=Math.max(b.x+b.w,b.x+b.w+(b.x+b.w-cx)*sc),y0=Math.min(b.y,b.y+(b.y-cy)*sc),y1=Math.max(b.y+b.h,b.y+b.h+(b.y+b.h-cy)*sc);
+     if(x1<vx0-20||x0>vx1+20||y1<vy0-20||y0>vy1+20)continue;}
+    const nx=clamp(cx,b.x,b.x+b.w),ny=clamp(cy,b.y,b.y+b.h);b._d=(nx-cx)*(nx-cx)+(ny-cy)*(ny-cy);arr.push(b);}
   arr.sort((a,b)=>b._d-a._d);
   ctx.lineJoin='miter';
   for(const b of arr)drawBuilding3D(b,cx,cy,D);
