@@ -2544,7 +2544,7 @@ function drawBigMap(){
   const G=bigMapGeom();const x0=G.x0,y0=G.y0,w=G.w,h=G.h,s=G.s;
   ctx.drawImage(mapCanvas,x0,y0,w,h);const k=s*MS;const toS=(x,y)=>[x0+x*k,y0+y*k];
   for(const L of roadLabels){if(L.len*k<90)continue;const [x,y]=toS(L.x,L.y);ctx.save();ctx.translate(x,y);ctx.rotate(L.a);ctx.font='bold '+Math.max(9,Math.min(13,k*120))+'px sans-serif';ctx.textAlign='center';ctx.fillStyle='#222';ctx.fillText(L.n,0,4);ctx.restore();}
-  {const seen=new Set();for(const a of areas){if(a.t==='green'||a.t==='plaza'||seen.has(a.n))continue;if(a.t==='lm'){seen.add(a.n);const [x,y]=toS((a.r[0]+a.r[2])/2,(a.r[1]+a.r[3])/2);txt('★ '+a.n,x,y,12,'#ffd23f','center');continue;}seen.add(a.n);const [x,y]=toS((a.r[0]+a.r[2])/2,(a.r[1]+a.r[3])/2);txt(a.n.length>26?a.n.slice(0,24)+'…':a.n,x,y,11,'#ffe9a8','center');}}
+  // place names are not drawn on the big map (street names only)
   if(wanted.stars>0){const [sx,sy]=toS(wanted.lastX,wanted.lastY);ctx.fillStyle='rgba(255,40,40,.25)';ctx.beginPath();ctx.arc(sx,sy,450*k,0,TAU);ctx.fill();}
   for(const c of cars){if(!c.cop||c.dead)continue;const [sx,sy]=toS(c.x,c.y);ctx.fillStyle='#3b7bff';ctx.beginPath();ctx.arc(sx,sy,3,0,TAU);ctx.fill();}
   const [px,py]=toS(PX(),PY());ctx.save();ctx.translate(px,py);ctx.rotate(player.car?player.car.a:player.a);ctx.fillStyle='#ffd23f';ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-8,-7);ctx.lineTo(-4,0);ctx.lineTo(-8,7);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
